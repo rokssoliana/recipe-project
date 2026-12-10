@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Моя кулінарна книга — Адмінпанель</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f5ee;
+      color: #344638;
+    }
+
+    header {
+      padding: 28px 7%;
+      background: #e8eee3;
+      border-bottom: 1px solid #dce4d7;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-family: Georgia, serif;
+      font-size: 30px;
+    }
+
+    header p {
+      margin: 0;
+      color: #718071;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    nav {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .tab {
+      background: #e5e9df;
+      color: #344638;
+    }
+
+    .tab.active,
+    .submit {
+      background: #607b60;
+      color: white;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 20px #3446380c;
+    }
+
+    h2 {
+      font-family: Georgia, serif;
+      margin-top: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #dce2d8;
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      background: white;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .submit {
+      margin-top: 20px;
+    }
+
+    #message,
+    #listStatus {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .recipes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .recipe-card {
+      border: 1px solid #e7e9e1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .recipe-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .recipe-info {
+      padding: 15px;
+    }
+
+    .recipe-info h3 {
+      margin: 0 0 8px;
+    }
+
+    .muted {
+      color: #7c897a;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .view-button {
+      width: 100%;
+      margin-top: 10px;
+      background: #e8eee3;
+      color: #344638;
+      font-weight: bold;
+    }
+
+    .photo-button {
+      width: 100%;
+      margin-top: 8px;
+      background: #607b60;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* Вікно повного рецепта */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #1d2b2080;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal {
+      width: min(760px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+    }
+
+    .modal-close {
+      float: right;
+      background: #e8eee3;
+      color: #344638;
+    }
+
+    .detail-photo {
+      width: 100%;
+      max-height: 330px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 15px 0;
+    }
+
+    .detail-text {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-section {
+      margin-top: 22px;
+    }
+
+    .detail-section h3 {
+      font-family: Georgia, serif;
+    }
+
+    @media (max-width: 650px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wide {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Моя кулінарна книга 🍃</h1>
+  <p>Панель керування рецептами</p>
+</header>
+
+<main>
+
+  <nav>
+    <button class="tab active" id="addTab">Додати рецепт</button>
+    <button class="tab" id="listTab">Мої рецепти</button>
+  </nav>
+
+  <!-- Форма додавання рецепта -->
+  <section class="panel" id="addPanel">
+    <h2>Новий рецепт</h2>
+
+    <form id="recipeForm">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="name">Назва рецепта *</label>
+          <input
+            id="name"
+            name="name"
+            required
+            placeholder="Наприклад, Сирники"
+          >
+        </div>
+
+        <div class="field">
+          <label for="category">Категорія *</label>
+          <select id="category" name="category" required>
+            <option value="">Обери категорію</option>
+            <option>Сніданок</option>
+            <option>Обід</option>
+            <option>Вечеря</option>
+            <option>Десерт</option>
+            <option>Перекус</option>
+            <option>Напої</option>
+          </select>
+        </div>
+
+        <div class="field wide">
+          <label for="description">Опис</label>
+          <textarea
+            id="description"
+            name="description"
+            placeholder="Короткий опис рецепта"
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="cooking_time">Час приготування (хв) *</label>
+          <input
+            id="cooking_time"
+            name="cooking_time"
+            type="number"
+            min="1"
+            required
+            placeholder="25"
+          >
+        </div>
+
+        <div class="field">
+          <label for="photo">Фотографія рецепта</label>
+          <input
+            id="photo"
+            name="photo"
+            type="file"
+            accept="image/*"
+          >
+        </div>
+
+        <div class="field wide">
+          <label for="ingredients">Інгредієнти *</label>
+          <textarea
+            id="ingredients"
+            name="ingredients"
+            required
+            placeholder="Сир — 300 г&#10;Борошно — 50 г&#10;Цукор — 20 г"
+          ></textarea>
+        </div>
+
+        <div class="field wide">
+          <label for="instructions">Приготування *</label>
+          <textarea
+            id="instructions"
+            name="instructions"
+            required
+            placeholder="1. Змішати інгредієнти.&#10;2. Сформувати сирники.&#10;3. Обсмажити до готовності."
+          ></textarea>
+        </div>
+
+      </div>
+
+      <button class="submit" id="saveButton" type="submit">
+        Зберегти рецепт
+      </button>
+
+      <p id="message"></p>
+
+    </form>
+  </section>
+
+  <!-- Список рецептів -->
+  <section class="panel hidden" id="listPanel">
+    <h2>Мої рецепти</h2>
+    <p id="listStatus" class="muted"></p>
+    <div class="recipes" id="recipes"></div>
+  </section>
+
+</main>
+
+<!-- Вікно перегляду рецепта -->
+<div class="modal-backdrop hidden" id="recipeModal">
+
+  <article class="modal">
+
+    <button class="modal-close" id="closeModal">
+      ✕ Закрити
+    </button>
+
+    <div id="recipeDetails"></div>
+
+  </article>
+
+</div>
+
+<script>
+
+const addTab = document.getElementById('addTab');
+const listTab = document.getElementById('listTab');
+
+const addPanel = document.getElementById('addPanel');
+const listPanel = document.getElementById('listPanel');
+
+const form = document.getElementById('recipeForm');
+const message = document.getElementById('message');
+const saveButton = document.getElementById('saveButton');
+
+const recipesContainer = document.getElementById('recipes');
+const listStatus = document.getElementById('listStatus');
+
+const recipeModal = document.getElementById('recipeModal');
+const recipeDetails = document.getElementById('recipeDetails');
+
+
+// Перемикання вкладок
+function showTab(tab) {
+
+  const showAdd = tab === 'add';
+
+  addPanel.classList.toggle('hidden', !showAdd);
+  listPanel.classList.toggle('hidden', showAdd);
+
+  addTab.classList.toggle('active', showAdd);
+  listTab.classList.toggle('active', !showAdd);
+
+  if (!showAdd) {
+    loadRecipes();
+  }
+
+}
+
+addTab.addEventListener('click', () => showTab('add'));
+listTab.addEventListener('click', () => showTab('list'));
+
+
+// Додавання нового рецепта
+form.addEventListener('submit', async (event) => {
+
+  event.preventDefault();
+
+  const data = new FormData(form);
+
+  message.textContent = 'Зберігаємо рецепт...';
+  saveButton.disabled = true;
+
+  try {
+
+    const response = await fetch('/api/recipes', {
+      method: 'POST',
+      body: data
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || result.message || 'Не вдалося додати рецепт.'
+      );
+    }
+
+    message.textContent = '✓ Рецепт успішно збережено!';
+    form.reset();
+
+  } catch (error) {
+
+    message.textContent = 'Помилка: ' + error.message;
+
+  } finally {
+
+    saveButton.disabled = false;
+
+  }
+
+});
+
+
+// Завантаження всіх рецептів
+async function loadRecipes() {
+
+  recipesContainer.replaceChildren();
+  listStatus.textContent = 'Завантаження рецептів...';
+
+  try {
+
+    const response = await fetch('/api/recipes');
+
+    if (!response.ok) {
+      throw new Error('Не вдалося завантажити рецепти.');
+    }
+
+    const recipes = await response.json();
+
+    if (recipes.length === 0) {
+      listStatus.textContent = 'Поки що рецептів немає.';
+      return;
+    }
+
+    listStatus.textContent = `Усього рецептів: ${recipes.length}`;
+
+    recipes.forEach(recipe => {
+
+      const card = document.createElement('article');
+      card.className = 'recipe-card';
+
+      // Фотографія рецепта
+      if (recipe.photo) {
+
+        const img = document.createElement('img');
+        img.src = recipe.photo;
+        img.alt = recipe.name;
+        img.loading = 'lazy';
+
+        card.appendChild(img);
+
+      }
+
+      const info = document.createElement('div');
+      info.className = 'recipe-info';
+
+      const title = document.createElement('h3');
+      title.textContent = recipe.name;
+
+      const category = document.createElement('p');
+      category.className = 'muted';
+      category.textContent = recipe.category;
+
+      const time = document.createElement('p');
+      time.textContent = `⏱ ${recipe.cooking_time} хв`;
+
+      // Кнопка перегляду рецепта
+      const viewButton = document.createElement('button');
+      viewButton.className = 'view-button';
+      viewButton.textContent = 'Переглянути рецепт';
+
+      viewButton.addEventListener('click', () => {
+        openRecipe(recipe.id);
+      });
+
+      // Поле вибору нової фотографії
+      const photoInput = document.createElement('input');
+      photoInput.type = 'file';
+      photoInput.accept = 'image/*';
+      photoInput.hidden = true;
+
+      // Кнопка зміни фотографії
+      const photoButton = document.createElement('button');
+      photoButton.className = 'photo-button';
+      photoButton.textContent = 'Змінити фотографію';
+
+      photoButton.addEventListener('click', () => {
+        photoInput.click();
+      });
+
+      // Завантаження нової фотографії
+      photoInput.addEventListener('change', async () => {
+
+        const file = photoInput.files[0];
+
+        if (!file) {
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('photo', file);
+
+        photoButton.disabled = true;
+        photoButton.textContent = 'Завантаження...';
+
+        try {
+
+          const response = await fetch(
+            `/api/recipes/${encodeURIComponent(recipe.id)}/photo`,
+            {
+              method: 'PATCH',
+              body: formData
+            }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              result.message || result.error ||
+              'Не вдалося змінити фотографію.'
+            );
+          }
+
+          await loadRecipes();
+
+          listStatus.textContent =
+            '✓ Фотографію рецепта успішно оновлено!';
+
+        } catch (error) {
+
+          listStatus.textContent = 'Помилка: ' + error.message;
+
+        } finally {
+
+          photoButton.disabled = false;
+          photoButton.textContent = 'Змінити фотографію';
+          photoInput.value = '';
+
+        }
+
+      });
+
+      info.append(
+        title,
+        category,
+        time,
+        viewButton,
+        photoButton,
+        photoInput
+      );
+
+      card.appendChild(info);
+      recipesContainer.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    listStatus.textContent = error.message;
+
+  }
+
+}
+
+
+// Отримання повної інформації про рецепт
+async function openRecipe(id) {
+
+  recipeDetails.textContent = 'Завантаження рецепта...';
+  recipeModal.classList.remove('hidden');
+
+  try {
+
+    const response = await fetch(
+      `/api/recipes/${encodeURIComponent(id)}`
+    );
+
+    const recipe = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        recipe.error || recipe.message || 'Не вдалося відкрити рецепт.'
+      );
+    }
+
+    recipeDetails.replaceChildren();
+
+    const title = document.createElement('h2');
+    title.textContent = recipe.name;
+
+    const meta = document.createElement('p');
+    meta.className = 'muted';
+    meta.textContent =
+      `${recipe.category} · ${recipe.cooking_time} хв`;
+
+    recipeDetails.append(title, meta);
+
+    if (recipe.photo) {
+
+      const image = document.createElement('img');
+      image.className = 'detail-photo';
+      image.src = recipe.photo;
+      image.alt = recipe.name;
+
+      recipeDetails.appendChild(image);
+
+    }
+
+    if (recipe.description) {
+
+      const description = document.createElement('p');
+      description.className = 'detail-text';
+      description.textContent = recipe.description;
+
+      recipeDetails.appendChild(description);
+
+    }
+
+    addDetailSection('Інгредієнти', recipe.ingredients);
+    addDetailSection('Спосіб приготування', recipe.instructions);
+
+  } catch (error) {
+
+    recipeDetails.textContent = error.message;
+
+  }
+
+}
+
+
+// Створення секцій повного рецепта
+function addDetailSection(heading, content) {
+
+  const section = document.createElement('section');
+  section.className = 'detail-section';
+
+  const title = document.createElement('h3');
+  title.textContent = heading;
+
+  const text = document.createElement('div');
+  text.className = 'detail-text';
+  text.textContent = content || 'Інформація відсутня.';
+
+  section.append(title, text);
+
+  recipeDetails.appendChild(section);
+
+}
+
+
+// Закриття вікна рецепта
+function closeRecipeModal() {
+  recipeModal.classList.add('hidden');
+}
+
+document.getElementById('closeModal')
+  .addEventListener('click', closeRecipeModal);
+
+recipeModal.addEventListener('click', (event) => {
+
+  if (event.target === recipeModal) {
+    closeRecipeModal();
+  }
+
+});
+
+document.addEventListener('keydown', (event) => {
+
+  if (event.key === 'Escape') {
+    closeRecipeModal();
+  }
+
+});
+
+</script>
+
+</body>
+</html>
